@@ -34,7 +34,7 @@ function WeatherForecast(props){
                               className="forecast-code-icon" alt="Daily weather conditions image" />
                               <div className="temp-range">
                                    {day.tempMin}° 
-                                   <img src="/pics/between1.png" className="between-symbol" alt="icon for value between low and high temp" /> 
+                                   <img src={`${import.meta.env.BASE_URL}/pics/between1.png`} className="between-symbol" alt="icon for value between low and high temp" /> 
                                    {day.tempMax}°
                               </div>
                          </div>

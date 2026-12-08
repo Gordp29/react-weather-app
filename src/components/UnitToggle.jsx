@@ -11,9 +11,9 @@ function UnitToggle(props){
                <div className="units-selector">
                     °C
                     <button onClick={props.onToggle}>
-                         {props.units === 'metric' 
-                              ? <img src="pics/toggle_left_sm.png" alt="" /> 
-                              : <img src="pics/toggle_right_sm.png" alt="" />
+                         {props.units === 'metric'
+                              ? <img src={`${import.meta.env.BASE_URL}pics/toggle_left_sm.png`} alt="" />
+                              : <img src={`${import.meta.env.BASE_URL}pics/toggle_right_sm.png`} alt="" />
                          }
                     </button>
                     °F

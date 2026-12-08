@@ -68,5 +68,5 @@ export function getWeatherImage(code){
     weatherImg = '/pics/thunder_storm.jpeg';
   }
 
-  return weatherImg;
+  return `${import.meta.env.BASE_URL}${weatherImg}`;
 }
