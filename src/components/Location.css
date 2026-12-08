@@ -1,0 +1,78 @@
+/* Location.css - styles the location component  */
+
+.location-wrapper{
+     max-width: 1000px;
+     margin: 0 auto;
+
+}
+
+/* Location header at the top of the page */
+.location-header{
+     display: flex;
+     flex-direction: row;
+     flex-wrap: wrap;
+     align-items: center;
+     justify-content: space-between;
+     border: 1px solid gray;
+     border-radius: 10px;
+     gap: 20px;
+     padding: 5px 10px;
+     margin-top: 10px;
+}
+
+.location-info{
+     display: flex;
+     align-items: center;
+     gap: 8px;
+}
+
+@media(max-width: 700px){
+     .location-header{
+          flex-direction: column;
+          gap: 5px;
+     }
+}
+
+.weather-in{
+     font-size: 1.1rem;
+     color: #666;
+}
+
+.city-name{
+     font-size: 1.2rem;
+     font-weight: 600;
+}
+
+.location-header select{
+     padding: 8px 12px;
+     border: 1px solid #ccc;
+     border-radius: 5px;
+     background: none;
+     font-size: 1rem;
+     cursor: pointer;
+}
+
+.location-header button{
+     background: none;
+     border: 1px solid #ccc;
+     border-radius: 5px;
+     font-size:  1.1rem;
+     padding: 8px 12px;
+}
+
+.location-header button:hover{
+     background-color: #76b9e1;
+}
+
+.location-header button:disabled{
+     opacity: 0.6;
+     cursor: not-allowed;
+}
+
+.location-error,
+.geocoding-error {
+    width: 100%;
+    margin: 5px 0;
+    color: #c0392b;
+    font-size: 0.95rem;
+}

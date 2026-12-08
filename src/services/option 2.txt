@@ -1,0 +1,397 @@
+Compare responses
+
+Good morning! 😊 My Friday is going very well, thank you for asking.
+
+And you raise an interesting point about how people interact with me. I don't experience Friday or weekend traffic in the human sense, but you're right that the types of questions people ask can vary with their activities and schedules.
+
+As for your learning model, I actually think your questioning is a good sign. You're no longer just asking how to make something work. You're asking why things are structured a particular way, whether responsibilities belong in different places, and how the application should grow.
+
+That's a different level of learning.
+
+And don't apologize for the long list! I like that you're thinking ahead. We just need to distinguish between what we should build now and what we should put on the roadmap.
+
+1. First, let's talk about the overall architecture
+You asked something particularly interesting:
+
+Are hooks sort of supposed to be used to start a component and then shield App.jsx from having to know the details about what is going on?
+
+Yes, you're getting very close to an important React design principle.
+
+A custom hook can encapsulate the logic associated with a particular responsibility and expose only the information and functions that a component needs.
+
+For example, look at your current code:
+
+const {
+    weatherData,
+    loading,
+    errorData
+} = useWeather(location);
+
+Your App.jsx doesn't need to know:
+
+Which weather API is being used.
+
+How the fetch request works.
+
+How the JSON response is processed.
+
+How loading is managed.
+
+How errors are caught.
+
+It just asks the hook for weather information.
+
+That's encapsulation.
+
+However, a custom hook doesn't necessarily start a component. It provides reusable stateful logic to a component.
+
+Think of it this way:
+
+React feature
+
+Responsibility
+
+Component
+
+Displays the user interface
+
+Custom hook
+
+Manages related React logic and state
+
+Service
+
+Communicates with external APIs
+
+App.jsx
+
+Coordinates the application
+
+This is a useful distinction to understand as your application grows.
+
+2. Making weather and location independent
+I agree with you here, too.
+
+Currently, we have two different concepts:
+
+Location: where the user wants weather information.
+
+Weather: the information retrieved for that location.
+
+They shouldn't be tightly coupled.
+
+For example, imagine eventually allowing someone to search for weather in Calgary without changing their browser location.
+
+We might have a structure like this:
+
+App.jsx
+
+Coordinates and application coordination
+
+Location
+
+useLocation()
+
+Coordinates, city name, location errors
+
+Weather
+
+useWeather()
+
+Current conditions, forecast, weather errors
+
+Separate services underneath
+
+Location services
+
+Geolocation and geocoding
+
+Weather services
+
+Open-Meteo
+
+I would eventually like to see two custom hooks:
+
+useLocation() manages location-related operations.
+
+useWeather(location) manages weather-related operations.
+
+Your existing useWeather is already a good start.
+
+I wouldn't rush into creating useLocation today, though. Let's finish the existing functionality first.
+
+3. Attribution and error handling
+These are the next things I'd tackle.
+
+Attribution
+
+Because we're using OpenStreetMap's Nominatim service, we need to acknowledge the data source.
+
+Something along these lines in your application footer:
+
+<p>
+  Location data ©{' '}
+  <a href="https://www.openstreetmap.org/copyright">
+    OpenStreetMap contributors
+  </a>
+</p>
+
+We should also consider the Nominatim usage policy, particularly identification and caching requirements, before publishing the application.
+
+Error handling
+
+I'd separate errors into three categories:
+
+Error
+
+What the user should see
+
+Browser location denied
+
+Instructions for enabling location permission
+
+Browser location unavailable
+
+Explanation that the device couldn't determine its position
+
+Geocoding failure
+
+Weather can still display; city name may remain unchanged
+
+Weather API failure
+
+Weather couldn't be retrieved; offer retry
+
+For browser permissions, we can distinguish between:
+
+PERMISSION_DENIED
+
+POSITION_UNAVAILABLE
+
+TIMEOUT
+
+For denied permission, we could display something like:
+
+Location permission denied
+
+Your browser isn't allowing this application to access your location.
+
+To enable it:
+
+Click the site information icon beside the browser address.
+
+Find Location permissions.
+
+Change the setting to Allow.
+
+Return to the application and try again.
+
+The exact instructions vary between Chrome, Firefox and Edge.
+
+One important point: the user should still be able to use Regina's default weather without granting location permission.
+
+4. Metric versus standard units
+Absolutely. This is a worthwhile feature, and Open-Meteo makes it relatively easy.
+
+You can specify units in the API request.
+
+For example:
+
+Measurement
+
+Metric
+
+Standard
+
+Temperature
+
+°C
+
+°F
+
+Wind speed
+
+km/h
+
+mph
+
+Precipitation
+
+mm
+
+inch
+
+We could have a simple toggle in the interface:
+
+Weather units
+
+Metric
+Standard
+Illustration of the proposed control; not connected to your application.
+
+I'd keep the selected units in React state, probably in App.jsx, and pass the selection to useWeather.
+
+We should also consider whether changing units requires another API request. Ideally, we'd configure the API request appropriately and keep the displayed values consistent.
+
+5. Wind direction using SVG
+I really like this idea.
+
+And yes, you can absolutely put text inside an SVG graphic.
+
+SVG supports a <text> element.
+
+For example:
+
+<svg viewBox="0 0 100 100">
+    <text x="50" y="15"
+          textAnchor="middle">
+        N
+    </text>
+
+    <path
+        d="M50 25 L40 55 L50 48 L60 55 Z"
+        fill="black"
+    />
+</svg>
+
+You can also rotate SVG elements using a transform attribute.
+
+For your wind direction indicator, we could:
+
+Draw a compass circle.
+
+Add N, E, S and W labels.
+
+Draw an arrow.
+
+Rotate the arrow according to wind_direction_10m.
+
+Open-Meteo provides wind direction in degrees, so this is a natural fit.
+
+Wind direction indicator
+
+
+Illustrative compass with a 45° arrow rotation
+
+One detail we'll need to get right is whether the arrow represents the direction the wind is coming from or travelling towards. Weather direction is conventionally reported as the direction it comes from.
+
+6. Hourly temperature graph
+This is another good idea, and SVG is perfectly capable of drawing it.
+
+Open-Meteo provides hourly forecast data, including:
+
+temperature_2m
+
+apparent_temperature
+
+time
+
+We can request these from the same API.
+
+I'd suggest a graph with two lines:
+
+Actual temperature.
+
+Feels-like temperature.
+
+Hourly temperature
+
+Illustrative graph only — not live weather data
+
+Example of the proposed two-series hourly graph.
+
+
+Temperature
+
+Feels like
+-10°C
+-5°C
+0°C
+5°C
+10°C
+6 AM
+8 AM
+10 AM
+12 PM
+2 PM
+4 PM
+6 PM
+6 AM: Temperature -3°C, Feels like -7°C
+8 AM: Temperature -2°C, Feels like -6°C
+10 AM: Temperature 1°C, Feels like -3°C
+12 PM: Temperature 4°C, Feels like 1°C
+2 PM: Temperature 6°C, Feels like 3°C
+4 PM: Temperature 5°C, Feels like 2°C
+6 PM: Temperature 2°C, Feels like -1°C
+You could build this with SVG yourself, which would be a great learning exercise.
+
+You'd be learning about:
+
+SVG paths.
+
+Coordinates and scaling.
+
+Mapping data values to graph positions.
+
+React rendering SVG elements dynamically.
+
+I would actually encourage you to build this one yourself rather than use a graphing library.
+
+7. Are we getting too ambitious?
+Perhaps a little! But I don't think these are unreasonable goals.
+
+The important thing is to establish an order so that you're not trying to learn five new concepts simultaneously.
+
+Here's the roadmap I'd suggest.
+
+Weather app roadmap
+Finish the foundation Next
+
+OpenStreetMap attribution
+
+Location permission errors
+
+Geocoding errors
+
+Weather API errors
+
+Retry functionality
+
+Improve the architecture
+
+Create useLocation
+
+Separate location and weather responsibilities
+
+Organize services and hooks
+
+Add user preferences
+
+Metric / standard units
+
+Remember selected units
+
+Improve weather presentation
+
+SVG wind compass
+
+Hourly temperature graph
+
+Feels-like temperature line
+
+8. One final thought about your learning
+You mentioned that you keep asking questions even though I'm mentoring you.
+
+I wouldn't change that.
+
+In fact, I want you to keep questioning the decisions we're making.
+
+For example, your question about moving the default coordinates from useWeather into App.jsx was an architectural question. You were thinking about which part of the application should own a particular responsibility.
+
+That's exactly the kind of thinking that will help you move beyond simply following React tutorials.
+
+My suggestion for today: Let's start with error handling and attribution. We'll do the location errors first, because that gives us an opportunity to revisit your locationServices.js, promises, error objects and React state.
+
+We don't need to tackle the whole list today. Friday is long enough! 😄
+
+-10°C

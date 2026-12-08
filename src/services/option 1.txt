@@ -1,0 +1,770 @@
+Compare responses
+
+Good morning! 😊 Happy Friday!
+
+And don't apologize for the questions. I actually think the questions you're asking are becoming more interesting than the individual pieces of code we're writing.
+
+You're starting to look at the application as a whole, rather than just asking how to make a particular function work. That's a pretty important transition.
+
+As for Friday, I don't experience weekends or changes in traffic myself, but I imagine the mix of questions changes. Perhaps fewer people asking about Monday's spreadsheet and more people asking how to fix something around the house!
+
+And I like your observation about learning. You're not just learning React syntax. You're developing a mental model of how the pieces fit together. That's why questions about architecture, responsibilities, and data flow are becoming more important.
+
+Now, let's talk about your weather application.
+
+First, I don't think you're taking it too far. I do think we need to be deliberate about the order in which we add things. Otherwise, we'll end up with a lot of features without fully understanding how they work.
+
+I would actually like to use this project to introduce a few more important React concepts.
+
+1. Where I think the application should go
+Here's how I'd organize the remaining work.
+
+Weather app development plan
+Reliability and error handling
+
+OpenStreetMap attribution
+
+Geolocation permission errors
+
+Geocoding errors
+
+Weather API errors
+
+Loading indicators
+
+Application architecture
+
+Separate location from weather
+
+Review responsibilities of App.jsx
+
+Review custom hooks
+
+Organize services and components
+
+Weather presentation
+
+Metric / standard units
+
+Wind direction indicator
+
+Better weather information display
+
+Hourly forecast
+
+Temperature graph
+
+Feels-like temperature graph
+
+SVG rendering
+
+Final polish
+
+Responsive layout
+
+Error messages
+
+General testing
+
+I'd tackle them in that order.
+
+2. Attribution and error handling
+Let's start with the reliability side of things.
+
+OpenStreetMap attribution
+Because we're using Nominatim, we need to acknowledge OpenStreetMap's contributors.
+
+I'd put a small attribution somewhere near the bottom of your weather application.
+
+For example:
+
+Weather information provided by Open-Meteo
+
+Location data © OpenStreetMap contributors
+
+This is an illustrative footer, not yet connected to your app.
+
+The attribution should link to OpenStreetMap's copyright information. We'll make sure we follow the applicable Nominatim usage requirements too.
+
+Geolocation errors
+Your current locationServices.js passes the browser error back to your calling function:
+
+(error) => {
+    reject(error);
+}
+
+That's good. It means we can handle different errors in Weather.jsx.
+
+The browser provides three important error codes:
+
+Code
+
+Meaning
+
+1
+
+Permission denied
+
+2
+
+Position unavailable
+
+3
+
+Request timed out
+
+The first one is particularly important.
+
+If someone denies location permission, I wouldn't simply display:
+
+Location error: User denied Geolocation
+
+I'd display something more helpful:
+
+Unable to access your location
+
+Your browser is currently preventing this application from accessing your location.
+
+To enable location access:
+
+Open your browser's site permissions.
+
+Find Location.
+
+Change the permission to Allow.
+
+Refresh the application and try again.
+
+The exact steps vary by browser. Chrome users can use the site controls beside the address bar.
+
+We should also explain that the user can continue using Regina as the default location without granting permission.
+
+That last part is important: location permission should be optional, not a requirement for using the application.
+
+3. Error handling: I'd separate the different types of errors
+At the moment, your handleLocationButtonClick() has one catch block:
+
+catch(error) {
+    console.log("Location error:", error.message);
+}
+
+That's fine while experimenting, but we're now at the point where we should distinguish between different failures.
+
+I would eventually have three categories:
+
+Service
+
+Possible problem
+
+User message
+
+Geolocation
+
+Permission denied
+
+Please allow location access
+
+Geolocation
+
+Position unavailable
+
+Unable to determine your location
+
+Geolocation
+
+Timeout
+
+Location request timed out
+
+Geocoding
+
+No matching address
+
+City name unavailable
+
+Geocoding
+
+Network/API failure
+
+Unable to identify your location
+
+Weather
+
+Network/API failure
+
+Unable to retrieve weather
+
+There's an important distinction here.
+
+If geocoding fails, we shouldn't prevent the weather from updating. We already have the coordinates!
+
+Likewise, if the user denies location permission, we shouldn't lose the weather for Regina.
+
+I would also introduce a little state for location activity:
+
+const [locationLoading, setLocationLoading] = useState(false);
+const [locationError, setLocationError] = useState(null);
+
+This is separate from your existing weather loading and error states.
+
+Eventually your button could show:
+
+Use Current Location
+
+Finding Location...
+
+Try Again
+
+That gives the user useful feedback without affecting the weather display.
+
+4. Metric and standard units
+I like this idea, and it's actually a relatively straightforward addition.
+
+Open-Meteo supports different units directly through its API parameters.
+
+For example:
+
+Measurement
+
+Metric
+
+Imperial
+
+Temperature
+
+°C
+
+°F
+
+Wind speed
+
+km/h
+
+mph
+
+Precipitation
+
+mm
+
+inch
+
+We can ask Open-Meteo to return the units we want rather than converting everything ourselves.
+
+For example, the API supports:
+
+temperature_unit=fahrenheit
+wind_speed_unit=mph
+precipitation_unit=inch
+We'd add a unit preference to application state:
+
+const [units, setUnits] = useState('metric');
+
+Then pass that preference to useWeather, which passes the appropriate parameters to getWeather().
+
+One thing I'd like to do is make the unit selection independent of the location selection.
+
+Changing from metric to imperial should not trigger another geolocation request or reverse geocoding request.
+
+It should simply retrieve the weather in the requested units.
+
+That's a useful exercise in understanding React dependencies.
+
+5. Wind direction indicator using SVG
+This is a great idea!
+
+And yes, you can absolutely put text inside an SVG graphic.
+
+SVG supports a <text> element, and React supports it as well.
+
+For example:
+
+<svg width="100" height="100" viewBox="0 0 100 100">
+
+    <text
+        x="50"
+        y="12"
+        textAnchor="middle"
+    >
+        N
+    </text>
+
+    <path
+        d="M50 25 L40 60 L50 52 L60 60 Z"
+        fill="black"
+    />
+
+</svg>
+
+Here, textAnchor="middle" centres the text horizontally.
+
+My suggestion for your wind indicator
+I'd create a small reusable component:
+
+WindDirection.jsx
+
+It would receive the wind direction in degrees as a prop.
+
+Meteorological wind direction is measured clockwise from north:
+
+0° = North
+
+90° = East
+
+180° = South
+
+270° = West
+
+We can rotate an arrow using:
+
+<g transform={`rotate(${props.direction}, 50, 50)`}>
+    {/* Arrow drawing */}
+</g>
+
+That rotates the arrow around the centre of the SVG.
+
+Conceptual wind direction indicator
+
+
+North · 0°
+
+
+East · 90°
+
+
+South · 180°
+
+Illustrative SVG design. The blue arrow rotates with the supplied direction.
+One small meteorological detail: wind direction normally indicates where the wind is coming FROM, not where it is going. We'll make sure the arrow convention is clear when we implement it.
+
+6. Hourly temperature graph
+Now this is where things get interesting!
+
+I agree with your thinking that SVG would be a good way to draw this.
+
+Open-Meteo already provides hourly forecast data. We just need to request two additional variables:
+
+hourly=temperature_2m,apparent_temperature
+These give us:
+
+Actual air temperature
+
+Feels-like temperature
+
+We can then use an SVG to draw the graph.
+
+Here's the sort of thing I have in mind:
+
+Today's hourly forecast
+
+Temperature
+
+Feels like
+
+
+This is a conceptual graph with illustrative data, not an actual forecast.
+The graph would be a reusable component:
+
+HourlyForecast.jsx
+
+It would receive the hourly data through props and draw the lines.
+
+We'd use SVG elements such as:
+
+<polyline> or <path> to draw the temperature lines.
+
+<circle> to mark hourly values.
+
+<text> to label temperatures and times.
+
+<line> to draw grid lines.
+
+There is a little mathematics involved in converting temperatures into SVG coordinates, but I think it would be a very good exercise.
+
+I'd start with a static graph and then connect the API data.
+
+7. Separating location and weather
+This is probably the most interesting architectural question you asked.
+
+You asked whether weather and location should be independent of each other.
+
+Yes, I think they should be independent in terms of responsibility, but connected through the coordinates.
+
+Think about it this way:
+
+Location determines where we want weather information.
+
+Weather is information retrieved for that location.
+
+City name is simply a description of that location.
+
+There is no reason the weather service should need to know anything about the city name.
+
+I would eventually organize the application like this:
+
+App.jsx
+
+Coordinates, city name and unit preference
+
+Location
+
+useLocation()
+
+Browser coordinates
+
+Reverse geocoding
+
+Location errors
+
+Weather
+
+useWeather()
+
+Weather API
+
+Current conditions
+
+Hourly forecast
+
+Daily forecast
+
+Location services
+
+Weather services
+
+The important thing is that useWeather() doesn't need to know how we obtained the coordinates.
+
+They could come from:
+
+The browser's current location.
+
+Our default Regina coordinates.
+
+A city the user manually selects.
+
+A saved favourite location.
+
+The weather hook doesn't care. It just receives coordinates.
+
+That's a very useful design principle.
+
+8. Are custom hooks supposed to shield App.jsx?
+Your last question deserves a little extra attention.
+
+You asked:
+
+Are hooks sort of supposed to be used to start a component and then shield App.jsx from having to know the details about what is going on?
+
+You're very close to an important concept.
+
+The answer is yes, with one distinction.
+
+Custom hooks are a way of extracting and organizing reusable React logic. They don't create or start components.
+
+For example, look at your existing hook:
+
+const {
+    weatherData,
+    loading,
+    errorData
+} = useWeather(location);
+
+Think about everything that happens inside useWeather:
+
+It receives coordinates.
+
+It runs a useEffect.
+
+It calls the weather service.
+
+It waits for the response.
+
+It updates its internal state.
+
+It handles errors.
+
+It returns the results.
+
+App.jsx doesn't need to know those details.
+
+It simply asks for weather information and receives the result.
+
+That's the benefit of a custom hook.
+
+Think of it as a contract
+App.jsx asks:
+
+"Give me the weather for these coordinates."
+
+useWeather(location)
+
+Handles all the implementation details
+
+App.jsx receives:
+
+weatherData
+
+loading
+
+errorData
+
+App.jsx doesn't need to know whether the information came from Open-Meteo, another weather provider, or somewhere else.
+
+That's separation of concerns.
+
+One other important point: custom hooks can use other custom hooks. We could eventually have a useLocation() hook that handles geolocation and reverse geocoding, just as useWeather() handles weather retrieval.
+
+App.jsx would then coordinate the two.
+
+9. How I would organize the files eventually
+Here's a possible future structure. We don't need to reorganize everything today.
+
+src/
+│
+├── components/
+│   ├── Location/
+│   │   ├── Location.jsx
+│   │   └── Location.css
+│   │
+│   ├── Weather/
+│   │   ├── Weather.jsx
+│   │   └── Weather.css
+│   │
+│   ├── WindDirection.jsx
+│   ├── HourlyForecast.jsx
+│   ├── WeatherHeader.jsx
+│   ├── WeatherDetails.jsx
+│   └── WeatherForecast.jsx
+│
+├── hooks/
+│   ├── useLocation.js
+│   └── useWeather.js
+│
+├── services/
+│   ├── locationServices.js
+│   ├── geocodingServices.js
+│   └── weatherServices.js
+│
+├── App.jsx
+└── App.css
+We can introduce this gradually as the components grow.
+
+10. What should we actually do next?
+I want to resist the temptation to start drawing graphs today!
+
+Not because they're too ambitious, but because I think we have an opportunity to improve the underlying architecture first.
+
+Here's my suggested immediate plan:
+
+Our next three steps
+1
+Finish error handling and attribution
+
+Make the application behave properly when permissions are denied or an API fails.
+
+2
+Introduce useLocation()
+
+Move the browser location and reverse geocoding logic into a custom hook. This will be a good exercise in designing hooks.
+
+3
+Introduce metric/imperial preferences
+
+Add unit selection and pass the preference through to the weather service.
+
+Then we'll tackle the SVG wind indicator and hourly graph.
+
+One important note about Nominatim: its public server requires a valid identifying Referer or User-Agent, visible attribution, caching, and a maximum of one request per second across the application. Browser JavaScript cannot freely set the User-Agent header, so for a production application we'd want a small server-side proxy or a suitable alternative provider. For now, let's make sure our learning prototype respects its usage requirements. 
+
+OSMF Operations
++1
+
+And one last thing before we finish for today.
+
+I want you to think about this question:
+
+If we moved all the location-related logic into useLocation(), what information do you think that hook should return to App.jsx?
+
+For example, would it return:
+
+Coordinates?
+
+City name?
+
+Loading status?
+
+Error information?
+
+A function to request the browser's location?
+
+Don't worry about writing code yet. I'd like to hear how you would design that interface.
+
+I think that is a much more valuable Friday exercise than simply adding another weather feature! 😊
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-10°C

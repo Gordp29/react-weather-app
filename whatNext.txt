@@ -1,0 +1,21 @@
+What's Next txt File:
+
+Weather app development plan
+3. Weather presentation
+   - Metric / standard units
+   - Wind direction indicator
+   - Better weather information display
+4. Hourly forecast
+   - Temperature graph
+   - Feels-like temperature graph
+   - SVG rendering
+5. Final polish
+   - Responsive layout
+   - Error messages
+   - General testing
+
+
+Add metric/imperial unit selection.
+Explore the wind direction SVG.
+Build the hourly temperature graph.
+   

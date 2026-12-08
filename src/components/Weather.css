@@ -1,0 +1,207 @@
+/* Weather CSS file */
+
+.weather_wrapper{
+     max-width: 1000px;
+     margin: 0 auto;
+}
+
+/* Main weather layout */
+.weather{
+     display: grid;
+     grid-template-columns: 1fr;
+     gap: 20px;
+     margin-top: 10px;
+     border: 1px solid gray;
+     border-radius: 10px;
+     padding: 10px;
+}
+
+/* Current weather - two columns  */
+.weather_header{
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+     gap: 20px;
+}
+
+/* Temperature section & Conditions section */
+.weather_temperature,
+.weather_conditions{
+     position: relative;
+     min-height: 180px;
+     display: flex;
+     flex-direction: column;
+     justify-content: center;
+     align-items: center;
+     padding: 20px;
+     background-color: lightblue;
+     border-radius: 10px;
+}
+
+/* Current temperature presentation */
+.weather_temperature h3,
+.weather_conditions h3{
+     align-self: flex-start;
+     margin-top: 0;
+     margin-bottom: 0;
+     font-size: 1.5rem;
+}
+
+.current-temp{
+     font-size: 4rem;
+     margin: 10px 0;
+}
+
+.feels-like{
+     font-size: 1.2rem;
+}
+
+/* Current weather conditions */
+.current-code-icon{
+     width: 80px;
+     height: 80px;
+     border-radius: 10px;
+}
+.forecast-code-icon{
+     width: 60px;
+     height: 60px;
+     border-radius: 10px;
+}
+
+.current-code-icon{
+     margin: 10px 0 20px 0;
+}
+
+.condition-description{
+     font-size: 1.2rem;
+}
+
+/* Weather Detials */
+.weather_details{
+     padding: 20px;
+     background-color: lightsalmon;
+     border-radius: 10px;
+     display: grid;
+     grid-template-columns: repeat(3, minmax(0, 1fr));
+     gap: 5px 10px;
+}
+
+.weather_details h3{
+     grid-column: 1 / -1;
+     margin: 0 0 10px 0;
+     font-size: 1.5rem;
+}
+
+.weather_details p{
+     margin: 5px 20px;
+     font-size: 1.1rem;
+}
+
+.weather_forecast{
+     padding: 20px;
+     background-color: lightseagreen;
+     border-radius: 10px;
+}
+
+.seven-day-row{
+     display: grid;
+     grid-template-columns: repeat(7, minmax(0, 1fr));
+     gap: 10px;
+}
+
+.forecast-day{
+     background-color: white;
+     border-radius: 10px;
+     padding: 10px;
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+     justify-content: space-between;
+     text-align: center;
+     min-width: 0;
+}
+
+.forecast-day h4{
+     margin: 10px 0 10px 0;
+     font-size: 1.3rem;
+}
+
+.forecast-day p{
+     font-size: 1.1rem;
+     margin: 0;
+}
+
+.forecast-day img{
+     margin: 0;
+}
+
+.temp-range{
+     display: flex;
+     align-items: center;
+     gap: 5px;
+     margin: 0;
+     font-size: 1.1rem;
+}
+
+.between-symbol{
+     width: 30px;
+     height: 30px;
+     object-fit: contain;
+}
+
+.wind-direction{
+     display: inline-flex;
+     flex-direction: column;
+     align-items: center;
+     justify-content: center;
+}
+
+.wind-degrees{
+     font-size: 1.2rem;
+     margin-top: 2px;
+}
+
+.hourly-graph-section{
+     border: 1px gray solid;
+     border-radius: 10px;
+}
+
+.hourly-graph-section h3{
+     margin: 10px 10px;
+}
+
+.graph-svg{
+     width: 100%;
+     overflow: hidden;
+}
+
+.graph-svg svg{
+     display: block;
+     width: 100%;
+     height: 200px;
+}
+
+@media(max-width: 1000px){
+     .seven-day-row{
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+     }
+}
+
+@media(max-width: 700px){
+     .weather_header{
+          grid-template-columns: 1fr;
+     }
+
+     .seven-day-row{
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+     }
+
+     .weather_details{
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+     }
+}
+
+@media(max-width: 500px) {
+     .weather_details {
+          grid-template-columns: 1fr;
+     }
+}
